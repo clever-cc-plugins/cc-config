@@ -85,6 +85,8 @@ Always include `permissions.deny` for sensitive files. Adapt the patterns to wha
 
 `Bash(curl:*)`, `Bash(wget:*)` and `Bash(rm -rf:*)` deny rules only stop the usual invocation (`/usr/bin/curl` or `sh -c 'curl …'` slip past) — they are guard rails, not a security boundary. Use the sandbox when the restriction must hold. The template has no `ask` rule for `git push` on purpose: `ask` prompts even in `auto` and `bypassPermissions` mode, and its wildcards match the whole command text, so it also prompts for harmless commands that merely mention `push`. Add `"ask": ["Bash(git push*)"]` only if the user explicitly wants a push confirmation.
 
+The same always-prompt behavior is what you want for commands that cost money or change shared infrastructure. If Step 1 found the project using such a CLI (e.g. `bq query`, `terraform apply`, `kubectl apply`/`kubectl scale`, `gcloud … deploy`), ask once whether Claude should confirm before running it. If yes, add a narrow rule per subcommand (`"ask": ["Bash(bq query *)", "Bash(terraform apply *)"]`), never a whole CLI. Like the deny rules, it catches the usual invocation, not every path to it.
+
 Adjust deny rules based on what you found:
 
 - If there are credential files, add patterns for them.

@@ -179,6 +179,7 @@ check every audit:
 - **Flag a broad `Read(.env.*)` or `Read(./.env.*)` deny rule** unless it is followed by a negation carve-out for example files (e.g. `Read(!.env.example)`; the docs describe gitignore-style `!` negation in deny lists, but it is version-dependent — verify before relying on it). Without a carve-out the glob blocks `.env.example`/`.env.sample`/`.env.template`/`.env.dist`/`example.env`, which hold no secrets, and an `allow` can never re-open a denied path (deny → ask → allow). The safe default remains the enumerated list above plus the PreToolUse secret-file guard.
 - Read deny rules cover `cat`/`head`/`tail` on a named file in Bash but not `grep -r` or scripts that open files themselves; `Bash(curl:*)`/`Bash(wget:*)` denies miss `/usr/bin/curl` and `sh -c`. Treat them as guard rails, not a boundary — suggest the sandbox only if the user needs a real one.
 - A `permissions.ask` rule for `git push` is the user's choice, never a finding either way: it forces a prompt even in `auto` and `bypassPermissions` mode, and its wildcard also prompts for harmless commands that merely mention `push`. Only if `ask` has a push rule, check that `allow` uses named git subcommands (`Bash(git status *)`, …) rather than a blanket `Bash(git *)`, which would approve pushes the `ask` rule can't match (aliases, `git -c`). Without an `ask` rule a blanket `Bash(git *)` is harmless — don't flag it.
+- Does the project use a CLI that costs money or changes shared infrastructure (e.g. `bq query`, `terraform apply`, `kubectl apply`/`kubectl scale`, `gcloud … deploy` — look in scripts, CI, docs and CLAUDE.md), and is it in `allow` or uncovered by any `ask` rule? Then an agent can run a heavy query or a deploy unasked. Suggest a narrow `ask` rule per subcommand (`Bash(bq query *)`), not the whole CLI; here the prompt in every permission mode is the point. Skip if no such CLI is in use.
 - Is `permissions.deny` used instead of the deprecated `ignorePatterns`?
 - Are destructive commands blocked? (`rm -rf`, and consider network download commands unless specifically needed)
 - Are safe, frequently-used commands in `permissions.allow`? (reduces approval fatigue)
@@ -327,6 +328,7 @@ Using the metrics and findings gathered in Step 1–2, organize findings into th
 - Missing formatter hook
 - Obsolete or ineffective env vars (`MAX_THINKING_TOKENS` on current models, `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` on plain local setups)
 - `.claudeignore` present (not a documented feature; likely no effect)
+- A CLI that costs money or changes shared infrastructure runs without an `ask` rule (see 2c)
 - Broad `Read(.env.*)` deny without a negation carve-out, or a secret-file guard hook that fails open / omits `Write`
 - Blanket `Bash(git *)` in `allow` while `permissions.ask` has a `git push` rule (the blanket rule approves pushes the `ask` rule can't match)
 - Redundant content between files
@@ -377,6 +379,8 @@ score = max(0, 100 − 10 × must_fix_count − 4 × should_fix_count − 1 × n
 Report this score once now (the "before" score) and again in Step 5 after approved changes are applied (the "after" score), so the user sees a concrete before/after (e.g. "Config health: 62/100 → 91/100") rather than only a word-count delta.
 
 ## Step 4: Apply approved changes
+
+Before changing a file, re-read the part each approved finding is about and confirm the finding still holds. Findings gathered across many files can be wrong for one file: a "duplicate" that differs in a detail, an "unused" server a hook calls. If one doesn't hold, drop it and tell the user why.
 
 Make the approved changes. For each file modified:
 
