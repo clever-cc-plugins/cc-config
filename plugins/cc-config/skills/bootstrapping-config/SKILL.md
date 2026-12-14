@@ -37,6 +37,7 @@ Before creating any files, understand what you're working with.
    - **Content**: `.vale.ini` / `vale.ini`, `.markdownlint.{json,yaml,yml}`, prettier configured for Markdown.
 5. Check for sensitive files: `.env`, `.env.*`, `secrets/`, any `*credentials*` or `*secret*` files.
 6. **GitHub Actions**: Check whether `.github/` exists or the git remote points to GitHub. Note the result — used in Step 4a.
+7. **CLIs that cost money or change shared infrastructure**: Grep scripts, `Makefile`, CI configs and `README.md` for `bq`, `terraform`, `kubectl` and `gcloud`, and look for `*.tf` files and Kubernetes manifests. Note which ones the project runs — used for the `ask` rule in Step 2.
 
 If the project directory is truly empty or has minimal content, ask the user:
 
@@ -84,6 +85,8 @@ Always include `permissions.deny` for sensitive files. Adapt the patterns to wha
 **Prefer an enumerated deny list over a broad `Read(./.env.*)`.** The broad glob also matches example and template files (`.env.example`, `.env.sample`, `.env.template`, `.env.dist`, `example.env`), which hold no secrets and should stay readable. Evaluation order is deny → ask → allow, so an `allow` rule can never re-open a denied path. The current permissions docs describe gitignore-style negation for deny rules (e.g. `Read(*.env)` followed by `Read(!sample.env)`), but it is version-dependent and hasn't been verified for this skill — so enumerate the real secret-bearing variants and pair the list with the PreToolUse guard below for full `.env.*` coverage with the example carve-out. Read deny rules also cover `cat`/`head`/`tail` on a named file in Bash, but not `grep -r` or scripts that open files themselves.
 
 `Bash(curl:*)`, `Bash(wget:*)` and `Bash(rm -rf:*)` deny rules only stop the usual invocation (`/usr/bin/curl` or `sh -c 'curl …'` slip past) — they are guard rails, not a security boundary. Use the sandbox when the restriction must hold. The template has no `ask` rule for `git push` on purpose: `ask` prompts even in `auto` and `bypassPermissions` mode, and its wildcards match the whole command text, so it also prompts for harmless commands that merely mention `push`. Add `"ask": ["Bash(git push*)"]` only if the user explicitly wants a push confirmation.
+
+The same always-prompt behavior is what you want for commands that cost money or change shared infrastructure. If Step 1 found the project using such a CLI (e.g. `bq query`, `terraform apply`, `kubectl apply`/`kubectl scale`, `gcloud … deploy`), ask once whether Claude should confirm before running it. If yes, add a narrow rule per subcommand (`"ask": ["Bash(bq query *)", "Bash(terraform apply *)"]`), never a whole CLI. Like the deny rules, it catches the usual invocation, not every path to it.
 
 Adjust deny rules based on what you found:
 
@@ -177,7 +180,7 @@ Don't set `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` by default. It can only _lower_ the 
 
 Don't set `MAX_THINKING_TOKENS`. Current models (Opus 4.7+, Sonnet 5+, Haiku 5.5, Fable) always use adaptive reasoning and ignore it; it only acts as a fixed budget on Opus/Sonnet 4.6 with adaptive reasoning disabled.
 
-Optionally include `CLAUDE_CODE_SUBAGENT_MODEL: "haiku"` to route subagent work to a cheaper model. Avoid citing a savings percentage; it varies by workload, and the variable overrides every subagent's own `model:` frontmatter.
+Optionally include `CLAUDE_CODE_SUBAGENT_MODEL: "sonnet"` to route subagent work to a cheaper model than Opus. Prefer Sonnet over `haiku`: current Sonnet models are efficient enough to cost little, and their better results outweigh what Haiku saves. Avoid citing a savings percentage; it varies by workload, and the variable overrides every subagent's own `model:` frontmatter.
 
 Advisory only (not a file to write): `alwaysThinkingEnabled` defaults to on, so `true` changes nothing — only `false` has an effect. `effortLevel` (`low`, `medium`, `high`, `xhigh`; unset by default) controls reasoning depth per turn; higher levels fill context faster. Leave both alone unless the user has a specific need.
 

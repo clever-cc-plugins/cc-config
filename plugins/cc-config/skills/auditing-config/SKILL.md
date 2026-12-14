@@ -179,6 +179,7 @@ check every audit:
 - **Flag a broad `Read(.env.*)` or `Read(./.env.*)` deny rule** unless it is followed by a negation carve-out for example files (e.g. `Read(!.env.example)`; the docs describe gitignore-style `!` negation in deny lists, but it is version-dependent — verify before relying on it). Without a carve-out the glob blocks `.env.example`/`.env.sample`/`.env.template`/`.env.dist`/`example.env`, which hold no secrets, and an `allow` can never re-open a denied path (deny → ask → allow). The safe default remains the enumerated list above plus the PreToolUse secret-file guard.
 - Read deny rules cover `cat`/`head`/`tail` on a named file in Bash but not `grep -r` or scripts that open files themselves; `Bash(curl:*)`/`Bash(wget:*)` denies miss `/usr/bin/curl` and `sh -c`. Treat them as guard rails, not a boundary — suggest the sandbox only if the user needs a real one.
 - A `permissions.ask` rule for `git push` is the user's choice, never a finding either way: it forces a prompt even in `auto` and `bypassPermissions` mode, and its wildcard also prompts for harmless commands that merely mention `push`. Only if `ask` has a push rule, check that `allow` uses named git subcommands (`Bash(git status *)`, …) rather than a blanket `Bash(git *)`, which would approve pushes the `ask` rule can't match (aliases, `git -c`). Without an `ask` rule a blanket `Bash(git *)` is harmless — don't flag it.
+- Does the project use a CLI that costs money or changes shared infrastructure (e.g. `bq query`, `terraform apply`, `kubectl apply`/`kubectl scale`, `gcloud … deploy` — look in scripts, CI, docs and CLAUDE.md), and does neither a `deny` nor an `ask` rule cover it? Then an agent can run a heavy query or a deploy unasked. (Deny and ask are checked before allow, so a command in `allow` that an `ask` rule also matches still prompts.) Suggest a narrow `ask` rule per subcommand (`Bash(bq query *)`), not the whole CLI; here the prompt in every permission mode is the point. Skip if no such CLI is in use.
 - Is `permissions.deny` used instead of the deprecated `ignorePatterns`?
 - Are destructive commands blocked? (`rm -rf`, and consider network download commands unless specifically needed)
 - Are safe, frequently-used commands in `permissions.allow`? (reduces approval fatigue)
@@ -231,7 +232,7 @@ This catches secrets committed by both Claude Code and the user. Unlike `permiss
 - `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE`: can only _lower_ the compaction threshold and only applies in sessions that compact before the model's context limit. On a plain local setup it is likely a no-op — flag as probably ineffective unless the project demonstrably needs it.
 - `MAX_THINKING_TOKENS`: no effect on Opus 4.7+, Sonnet 5+, Haiku 5.5 or Fable (always adaptive); it is only a fixed budget on Opus/Sonnet 4.6 with adaptive reasoning disabled. Flag as obsolete and suggest removing it.
 - `CLAUDE_CODE_MAX_OUTPUT_TOKENS`: defaults and caps vary by model; raising it shrinks the context available before auto-compaction. A low value can truncate long answers — only keep it if there's a reason.
-- `CLAUDE_CODE_SUBAGENT_MODEL`: `haiku` lowers cost for exploration subagents (no savings percentage — it varies). It overrides every subagent's own `model:` frontmatter, so check that's desired for judgment-heavy subagents the project defines.
+- `CLAUDE_CODE_SUBAGENT_MODEL`: `sonnet` lowers cost for subagents compared with Opus (no savings percentage — it varies). If it is set to `haiku`, suggest `sonnet` as a nice-to-have: current Sonnet models cost little, and their better results outweigh what Haiku saves. It overrides every subagent's own `model:` frontmatter, so check that's desired for judgment-heavy subagents the project defines.
 - `alwaysThinkingEnabled` and `effortLevel` (in `settings.json`, not `env`): thinking is on by default, so `alwaysThinkingEnabled: true` changes nothing — only `false` has an effect. `effortLevel` accepts `low`/`medium`/`high`/`xhigh` (unset by default); higher levels fill context faster. Flag only a high setting with no stated reason.
 
 **Auto-pull on session start:**
@@ -327,6 +328,7 @@ Using the metrics and findings gathered in Step 1–2, organize findings into th
 - Missing formatter hook
 - Obsolete or ineffective env vars (`MAX_THINKING_TOKENS` on current models, `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` on plain local setups)
 - `.claudeignore` present (not a documented feature; likely no effect)
+- A CLI that costs money or changes shared infrastructure runs without an `ask` rule (see 2c)
 - Broad `Read(.env.*)` deny without a negation carve-out, or a secret-file guard hook that fails open / omits `Write`
 - Blanket `Bash(git *)` in `allow` while `permissions.ask` has a `git push` rule (the blanket rule approves pushes the `ask` rule can't match)
 - Redundant content between files
@@ -360,6 +362,7 @@ Using the metrics and findings gathered in Step 1–2, organize findings into th
 - Multi-level folder project without hierarchical CLAUDE.md files: if the repo has campaign, feature, or package subfolders where context meaningfully changes, each level should have its own CLAUDE.md that @-imports the relevant context for that scope — this lets Claude inherit all relevant context when started in any subfolder, without skills needing hard-coded paths to shared files. Any `## Context files` table in a nested CLAUDE.md follows the same path convention as the root one: `File` values are relative to that CLAUDE.md's own location, not the repository root.
 - Skills missing a terminal feedback step that solicits corrections into the learnings loop
 - PDFs, DOCX files, or HTML pages referenced in CLAUDE.md or context files without Markdown equivalents: converting them saves significant tokens (HTML→Markdown ~90% reduction, PDF→Markdown ~65–70%, DOCX→Markdown ~33%). Tools like Pandoc, Docling, or `markitdown` convert in seconds. Flag any such files found in the registered context location or referenced via `@`-imports
+- `CLAUDE_CODE_SUBAGENT_MODEL` set to `haiku`: suggest `sonnet` (see 2c)
 - Startup token overhead unmeasured: suggest `/context` in a fresh session (and `/doctor prompt-audit`) if CLAUDE.md is large or many imports/MCP servers are present
 - Headroom not installed but Python 3.10+ is available and the project runs locally (not only in remote/sandboxed sessions): offer it per [reference.md](reference.md) — unverified vendor savings figures live there; don't quote them as facts
 - `CC_CONFIG_AUTO_GIT_PULL` not set and the project is a git repo with a configured remote: ask whether the user works on this repo from multiple machines and forgets to `git pull` before starting a session. If yes, offer to set `CC_CONFIG_AUTO_GIT_PULL=true` in the `env` block of `.claude/settings.local.json` (create the file if absent) so the bundled `auto-git-pull.sh` `SessionStart` hook fast-forwards the branch automatically, skipping (with a message) if history has diverged. Never enable this without asking, and never write it to the committed `.claude/settings.json`.
@@ -377,6 +380,8 @@ score = max(0, 100 − 10 × must_fix_count − 4 × should_fix_count − 1 × n
 Report this score once now (the "before" score) and again in Step 5 after approved changes are applied (the "after" score), so the user sees a concrete before/after (e.g. "Config health: 62/100 → 91/100") rather than only a word-count delta.
 
 ## Step 4: Apply approved changes
+
+Before changing a file, re-read the part each approved finding is about and confirm the finding still holds. Findings gathered across many files can be wrong for one file: a "duplicate" that differs in a detail, an "unused" server a hook calls. If one doesn't hold, drop it, tell the user why, and recompute the "before" score without it, so Step 5 doesn't credit a fix that never happened.
 
 Make the approved changes. For each file modified:
 
