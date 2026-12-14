@@ -37,6 +37,7 @@ Before creating any files, understand what you're working with.
    - **Content**: `.vale.ini` / `vale.ini`, `.markdownlint.{json,yaml,yml}`, prettier configured for Markdown.
 5. Check for sensitive files: `.env`, `.env.*`, `secrets/`, any `*credentials*` or `*secret*` files.
 6. **GitHub Actions**: Check whether `.github/` exists or the git remote points to GitHub. Note the result — used in Step 4a.
+7. **CLIs that cost money or change shared infrastructure**: Grep scripts, `Makefile`, CI configs and `README.md` for `bq`, `terraform`, `kubectl` and `gcloud`, and look for `*.tf` files and Kubernetes manifests. Note which ones the project runs — used for the `ask` rule in Step 2.
 
 If the project directory is truly empty or has minimal content, ask the user:
 
