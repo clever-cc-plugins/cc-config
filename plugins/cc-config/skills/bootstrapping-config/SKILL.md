@@ -179,7 +179,7 @@ Don't set `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` by default. It can only _lower_ the 
 
 Don't set `MAX_THINKING_TOKENS`. Current models (Opus 4.7+, Sonnet 5+, Haiku 5.5, Fable) always use adaptive reasoning and ignore it; it only acts as a fixed budget on Opus/Sonnet 4.6 with adaptive reasoning disabled.
 
-Optionally include `CLAUDE_CODE_SUBAGENT_MODEL: "haiku"` to route subagent work to a cheaper model. Avoid citing a savings percentage; it varies by workload, and the variable overrides every subagent's own `model:` frontmatter.
+Optionally include `CLAUDE_CODE_SUBAGENT_MODEL: "sonnet"` to route subagent work to a cheaper model than Opus. Prefer Sonnet over `haiku`: current Sonnet models are efficient enough to cost little, and their better results outweigh what Haiku saves. Avoid citing a savings percentage; it varies by workload, and the variable overrides every subagent's own `model:` frontmatter.
 
 Advisory only (not a file to write): `alwaysThinkingEnabled` defaults to on, so `true` changes nothing — only `false` has an effect. `effortLevel` (`low`, `medium`, `high`, `xhigh`; unset by default) controls reasoning depth per turn; higher levels fill context faster. Leave both alone unless the user has a specific need.
 
