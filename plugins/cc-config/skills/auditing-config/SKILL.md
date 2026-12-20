@@ -234,7 +234,7 @@ This catches secrets committed by both Claude Code and the user. Unlike `permiss
 - `CLAUDE_CODE_MAX_OUTPUT_TOKENS`: defaults and caps vary by model; raising it shrinks the context available before auto-compaction. A low value can truncate long answers — only keep it if there's a reason.
 - `CLAUDE_CODE_SUBAGENT_MODEL`: `sonnet` lowers cost for subagents compared with Opus (no savings percentage — it varies). If it is set to `haiku`, suggest `sonnet` as a nice-to-have: current Sonnet models cost little, and their better results outweigh what Haiku saves. It overrides every subagent's own `model:` frontmatter, so check that's desired for judgment-heavy subagents the project defines.
 - `alwaysThinkingEnabled` and `effortLevel` (in `settings.json`, not `env`): thinking is on by default, so `alwaysThinkingEnabled: true` changes nothing — only `false` has an effect. `effortLevel` accepts `low`/`medium`/`high`/`xhigh` (unset by default); higher levels fill context faster. Flag only a high setting with no stated reason.
-- `advisorModel` (in `settings.json`), `CLAUDE_CODE_DISABLE_ADVISOR_TOOL` (in `env`) and `--advisor` in scripts or shell aliases: Advisor is deprecated. Once it is off, the setting is ignored and the flag is accepted without effect, so leftovers fail silently. Flag as obsolete and suggest removing them. If the project used Advisor to pair a cheaper main model with a stronger one, suggest choosing a single strong main model instead (the `model` setting or `/model`). This doesn't affect `CLAUDE_CODE_SUBAGENT_MODEL`, which only routes delegated subagent work.
+- `advisorModel` (in `settings.json`), `CLAUDE_CODE_DISABLE_ADVISOR_TOOL` (in `env`) and `--advisor` in scripts or shell aliases: Advisor is deprecated. Once it is off, the setting is ignored and the flag is accepted without effect, so leftovers fail silently. Flag as obsolete and suggest removing them, with one exception: while Advisor still works (the `/advisor` command is available), leave `CLAUDE_CODE_DISABLE_ADVISOR_TOOL=1` in place unless the user explicitly wants Advisor back. If another settings scope sets `advisorModel`, removing it turns Advisor on instead of cleaning up. If the project used Advisor to pair a cheaper main model with a stronger one, suggest choosing a single strong main model instead (the `model` setting or `/model`). This doesn't affect `CLAUDE_CODE_SUBAGENT_MODEL`, which only routes delegated subagent work.
 
 **Auto-pull on session start:**
 
@@ -327,7 +327,7 @@ Using the metrics and findings gathered in Step 1–2, organize findings into th
 
 - CLAUDE.md bloat (>80 lines without good reason)
 - Missing formatter hook
-- Obsolete or ineffective settings and env vars (`MAX_THINKING_TOKENS` on current models, `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` on plain local setups, leftover `advisorModel` / `--advisor` from the deprecated Advisor)
+- Obsolete or ineffective settings and env vars (`MAX_THINKING_TOKENS` on current models, `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` on plain local setups, leftover `advisorModel`, `--advisor` or `CLAUDE_CODE_DISABLE_ADVISOR_TOOL` from the deprecated Advisor, see 2c for when to keep the last one)
 - `.claudeignore` present (not a documented feature; likely no effect)
 - A CLI that costs money or changes shared infrastructure runs without an `ask` rule (see 2c)
 - Broad `Read(.env.*)` deny without a negation carve-out, or a secret-file guard hook that fails open / omits `Write`
