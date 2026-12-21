@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# sync-config-table-version: 10
+# sync-config-table-version: 11
 # This is the canonical copy, distributed into other projects by /bootstrapping-config and
 # refreshed in place by /auditing-config's version-drift check. Its scan logic is kept in sync
 # with cc-config's own dogfood copy at scripts/sync-config-table.sh, repo root (only this header
@@ -70,7 +70,7 @@ while IFS= read -r -d '' f; do
 done < <(find "$ROOT" -maxdepth 1 -type f \( -name '*.json' -o -name '*.js' -o -name '*.ts' -o -name '*.mjs' -o -name '*.cjs' -o -name '*.yaml' -o -name '*.yml' -o -name '*.toml' \) -print0 2>/dev/null | sort -z)
 
 # Root-level dotfiles that are config files
-for dotfile in .gitignore .npmignore .prettierignore .editorconfig .nvmrc .node-version .vale.ini .markdownlint.json .markdownlint.yaml .markdownlint.yml .claudeignore; do
+for dotfile in .gitignore .npmignore .prettierignore .editorconfig .nvmrc .node-version .vale.ini .markdownlint.json .markdownlint.yaml .markdownlint.yml .vscodeignore .claudeignore; do
   [[ -f "$ROOT/$dotfile" ]] && config_files+=("$dotfile")
 done
 
@@ -305,9 +305,14 @@ fi
 # CLAUDE.md, so the comparison below reflects content rather than table padding.
 # Without this, the rebuilt table never matches the formatted file on disk and
 # CLAUDE.md is rewritten and staged on every commit, including commits that
-# touch no config file at all.
-if command -v prettier >/dev/null 2>&1; then
-  prettier --write --parser markdown "$tmpfile" > /dev/null 2>&1 || true
+# touch no config file at all. The project's own Prettier comes first, so clones
+# without a global one behave the same. The content goes in on stdin under
+# CLAUDE.md's path: given the temp file itself, Prettier would look for a config
+# in the shared temp directory and run code another user planted there.
+prettier_bin="$ROOT/node_modules/.bin/prettier"
+[[ -x "$prettier_bin" ]] || prettier_bin=prettier
+if formatted="$("$prettier_bin" --parser markdown --stdin-filepath "$CLAUDE_MD" < "$tmpfile" 2>/dev/null)"; then
+  printf '%s\n' "$formatted" > "$tmpfile"
 fi
 
 # Check for changes
