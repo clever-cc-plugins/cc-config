@@ -125,7 +125,7 @@ Check for these anti-patterns:
 **Correctness checks** (verify against reality, not just structure):
 
 - For each command referenced in CLAUDE.md (build/test/lint/dev/deploy), verify it exists in the actual manifest (package.json scripts, Makefile targets, Cargo.toml, composer.json, etc.). Flag any command that would fail — renamed script, deleted target, wrong path.
-- A test command that exists can still fail to run, for example when a dependency crashes or a service isn't started. Offer to run the documented test command once. Look through the tests and their setup first for effects outside the project (real APIs, deploys, shared databases, accounts), name any you find, and run nothing without the user's OK. Note the result and the runtime. A run that aborts before reporting any results is a finding of its own, separate from failing tests: Claude can't check its work with it. If the user declines, report the command as not verified.
+- A test command that exists can still fail to run, for example when a dependency crashes or a service isn't started. Offer to run the documented test command once. First check the test config, setup files and fixtures for effects outside the project (real APIs, deploys, shared databases, accounts), and name what you find or can't rule out. Run it only after the user agrees to this run; a Bash permission rule or auto mode is not that agreement. Set a timeout of a few minutes, and note the result and the runtime. A run that aborts before reporting any results is a finding of its own, separate from failing tests: Claude can't check its work with it. If the user declines, nobody can answer (non-interactive run), or the timeout hits, report the command as not verified.
 - For each file path referenced (via `@`-import, the `## Context files` table, or inline mention outside those two), verify with `test -f` that it resolves. Flag broken references.
 - Flag stack/version claims that contradict the actual dependency manifest (e.g., CLAUDE.md says "Node 16" but `package.json` `engines` says `>=20`).
 
@@ -196,7 +196,7 @@ check every audit:
 Skip this block if the project has nothing to test, lint or type-check.
 
 - Does one command, without manual steps in between, run the tests and end with a clear pass or fail? If it needs several steps or a long option list, suggest a script or a package-manager entry that CLAUDE.md, hooks and CI all call.
-- Does anything enforce it? An instruction in CLAUDE.md can be skipped; a pre-commit hook, a `Stop` hook or a CI job can't be forgotten. Tests that exist but that nothing runs automatically are a gap. Suggest the lightest option that fits: CI for repos that work with pull requests, a pre-commit hook limited to the paths the tests cover when commits go straight to the main branch.
+- Does anything enforce it? An instruction in CLAUDE.md can be skipped; a pre-commit hook or a CI job runs without anyone remembering it. A `Stop` hook covers only Claude's own turns, not commits made in a terminal or editor, so it doesn't replace either. Tests that exist but that nothing runs automatically are a gap. Suggest the lightest option that fits: CI for repos that work with pull requests, a pre-commit hook limited to the paths the tests cover when commits go straight to the main branch.
 - Is it fast enough for where it runs? For a hook, aim for well under a minute. If the full suite takes longer, run a fast subset in the hook and the rest in CI.
 
 **Git hooks and hook-manager drift:**
