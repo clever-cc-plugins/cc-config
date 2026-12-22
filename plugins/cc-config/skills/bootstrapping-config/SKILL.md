@@ -426,7 +426,7 @@ After creating all files, give the user a concise summary:
 3. Mention what was intentionally left out and why (e.g., "No PostToolUse hook yet because no formatter was detected — add one once you pick a formatter.").
 4. Remind the user of five high-leverage next steps:
    - Run `/context` in a fresh session immediately after setup to check startup token overhead. If it exceeds ~10,000 tokens before sending a single message, something is loading too much — oversized CLAUDE.md, `@`-imports (they load eagerly), or a large number of MCP tools are common causes. `/doctor prompt-audit` can also review CLAUDE.md, rules and skills.
-   - Add test/build/lint commands to CLAUDE.md once they exist.
+   - Add test/build/lint commands to CLAUDE.md once they exist, each as one command that clearly passes or fails, and have CI or a pre-commit hook run the tests. An instruction alone can be skipped.
    - Run `/auditing-config` after the project has some code to get a project-aware configuration pass.
    - Consider adding MCP servers to `.mcp.json` as needs arise (Context7 for docs, GitHub for PRs, etc.).
    - Once recurring multi-step workflows emerge, the `/schedule` skill can automate them — run a chain of skills on a cron schedule and land the output in a review folder for human sign-off before anything goes live.

@@ -125,6 +125,7 @@ Check for these anti-patterns:
 **Correctness checks** (verify against reality, not just structure):
 
 - For each command referenced in CLAUDE.md (build/test/lint/dev/deploy), verify it exists in the actual manifest (package.json scripts, Makefile targets, Cargo.toml, composer.json, etc.). Flag any command that would fail — renamed script, deleted target, wrong path.
+- A test command that exists can still fail to run, for example when a dependency crashes or a service isn't started. Offer to run the documented test command once. First check the test config, setup files and fixtures for effects outside the project (real APIs, deploys, shared databases, accounts), and name what you find or can't rule out. Run it only after the user agrees to this run; a Bash permission rule or auto mode is not that agreement. Set a timeout of a few minutes, and note the result and the runtime. A run that aborts before reporting any results is a finding of its own, separate from failing tests: Claude can't check its work with it. If the user declines, nobody can answer (non-interactive run), or the timeout hits, report the command as not verified.
 - For each file path referenced (via `@`-import, the `## Context files` table, or inline mention outside those two), verify with `test -f` that it resolves. Flag broken references.
 - Flag stack/version claims that contradict the actual dependency manifest (e.g., CLAUDE.md says "Node 16" but `package.json` `engines` says `>=20`).
 
@@ -189,6 +190,14 @@ check every audit:
 - Is there a PostToolUse formatter hook? If a formatter exists in the project but no hook runs it, this is a high-impact gap. Valid formatter targets include code formatters (prettier, ruff, rustfmt, gofmt, php-cs-fixer) and Markdown formatters (prettier on `.md`, `markdownlint --fix`) — don't skip the audit just because the project produces content rather than code.
 - Is there a PreToolUse hook protecting sensitive files? (defense in depth beyond `permissions.deny`) A `Read|Edit|Write` guard (matcher must include `Write`) that blocks `.env`/`.env.*` basenames while carving out `*.example`/`*.sample`/`*.template`/`*.dist`/`example.env` gives broad coverage that the enumerated deny list cannot, since deny rules must leave example files unmatched. See the secret-file guard script in `/bootstrapping-config`; flag an inline `jq` one-liner that exits 0 when `jq` is missing (fails open) and a relative `bash .claude/…` command (use `$CLAUDE_PROJECT_DIR`).
 - Do all hooks use `|| true` for graceful degradation? **Exception: security hooks must fail closed.** A secret-file guard must exit **2** (any other non-zero code is non-blocking and the call proceeds) on the bad path and must not be softened with `|| true`, or it will pass silently when its dependency (e.g. `jq`) is missing. Only formatter/lint hooks should carry `|| true`.
+
+**Verification (can Claude check its own work?):**
+
+Skip this block if the project has nothing to test, lint or type-check.
+
+- Does one command, without manual steps in between, run the tests and end with a clear pass or fail? If it needs several steps or a long option list, suggest a script or a package-manager entry that CLAUDE.md, hooks and CI all call.
+- Does anything enforce it? An instruction in CLAUDE.md can be skipped; a pre-commit hook or a CI job runs without anyone remembering it. A `Stop` hook covers only Claude's own turns, not commits made in a terminal or editor, so it doesn't replace either. Tests that exist but that nothing runs automatically are a gap. Suggest the lightest option that fits: CI for repos that work with pull requests, a pre-commit hook limited to the paths the tests cover when commits go straight to the main branch.
+- Is it fast enough for where it runs? For a hook, aim for well under a minute. If the full suite takes longer, run a fast subset in the hook and the rest in CI.
 
 **Git hooks and hook-manager drift:**
 
@@ -325,12 +334,14 @@ Using the metrics and findings gathered in Step 1–2, organize findings into th
 - Contradictory instructions
 - Hook-manager conflict: `.githooks/pre-commit` present alongside an active hook manager (the sync script is not running)
 - CLAUDE.md documents a command that doesn't exist in the actual manifest (renamed script, deleted target, wrong path) — Claude will confidently run something that fails
+- The documented test command aborts before reporting any results (see 2a)
 - CLAUDE.md references a file path (outside `@`-imports and the `## Context files` table) that doesn't resolve
 
 ### Should fix (quality and cost improvements)
 
 - CLAUDE.md bloat (>80 lines without good reason)
 - Missing formatter hook
+- Tests exist, but no hook or CI job runs them, or running them takes several manual steps (see 2c)
 - Obsolete or ineffective settings and env vars (`MAX_THINKING_TOKENS` on current models, `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` on plain local setups, leftover `advisorModel`, `--advisor` or `CLAUDE_CODE_DISABLE_ADVISOR_TOOL` from the deprecated Advisor, but only once Advisor is switched off, see 2c)
 - `.claudeignore` present (not a documented feature; likely no effect)
 - A CLI that costs money or changes shared infrastructure runs without an `ask` rule (see 2c)
@@ -359,6 +370,7 @@ Using the metrics and findings gathered in Step 1–2, organize findings into th
 - Skills that could be created for recurring workflows
 - MCP servers that could be added or removed
 - Missing secret scanner (gitleaks) in pre-commit hook
+- Test hook too slow for where it runs (see 2c)
 - Sync script format mismatch with project conventions (e.g., `.sh` in a Node-only repo)
 - Skills producing domain-specific output without referencing the registered context location (`context/` by convention, project root) — company-level knowledge duplicated or inlined per-skill
 - Context scope violations: company-level knowledge buried in campaign subfolders, or format-level guidelines in the shared context location instead of the relevant skill's folder
