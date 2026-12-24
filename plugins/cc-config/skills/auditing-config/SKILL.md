@@ -234,6 +234,8 @@ Check if the project's active pre-commit hook (whether in `.githooks/`, `.husky/
 gitleaks git --pre-commit --staged || exit 1
 ```
 
+Run the scan as the last step of the hook. `sync-config-table.sh` and formatters stage files themselves, and whatever they stage after the scan is committed unscanned. If an existing hook scans first, propose moving the scan to the end, and add `|| exit 1` to the steps before it so that their failures still block the commit.
+
 This catches secrets committed by both Claude Code and the user. Unlike `permissions.deny` (which only prevents Claude from reading existing secrets), gitleaks prevents anyone from committing new ones. Note: gitleaks must be installed separately (`brew install gitleaks`, `apt install gitleaks`, or via the project's CI toolchain). Only recommend — never install tools on the user's machine without explicit permission.
 
 **Environment variables:**

@@ -317,7 +317,7 @@ If Step 1 detected that this is a GitHub-hosted project and `.github/workflows/`
 
 > "Would you like to add Claude Code GitHub Actions?
 >
-> - **`claude-code-review.yml`** — automatically reviews every pull request when it's opened or updated
+> - **`claude-code-review.yml`** — automatically reviews pull requests from owners, members and collaborators when they are opened or updated. Claude only reads files there; a separate job posts the review
 > - **`claude.yml`** — lets anyone trigger Claude by mentioning `@claude` in issues, PR comments, or PR reviews
 >
 > Both require a `CLAUDE_CODE_OAUTH_TOKEN` secret set in your GitHub repo settings. Add one, both, or skip."
