@@ -9,8 +9,8 @@ Reusable Claude Code skills for configuration management, distributed as a Claud
 | `.claude/format-markdown.sh`                             | PostToolUse hook: formats Markdown files with prettier after edits                                |
 | `.claude/guard-secret-files.sh`                          | PreToolUse hook: blocks reads/edits/writes of secret .env files                                   |
 | `.claude/settings.json`                                  | Permissions, hooks, environment variables                                                         |
-| `.githooks/pre-commit`                                   | Secret scanning (gitleaks) + CLAUDE.md table sync                                                 |
-| `.github/workflows/claude-code-review.yml`               | Automatic PR review via Claude Code                                                               |
+| `.githooks/pre-commit`                                   | CLAUDE.md table sync, then secret scanning (gitleaks)                                             |
+| `.github/workflows/claude-code-review.yml`               | Reviews PRs from trusted authors: Claude reads files only, a separate job posts the comment       |
 | `.github/workflows/claude.yml`                           | Trigger Claude via @claude mentions in issues/PRs                                                 |
 | `.github/workflows/release.yml`                          | Triggers shared plugin-release workflow — version bump + GitHub release — on push to main         |
 | `.gitignore`                                             | Git ignore patterns                                                                               |
