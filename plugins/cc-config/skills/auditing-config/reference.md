@@ -40,6 +40,9 @@ A repository can carry configuration that runs code as soon as someone opens it 
 - `.cursor/rules/*`: rules that apply always (`alwaysApply: true`) and tell the agent to run a command
 - `.vscode/tasks.json`: tasks that run on folder open (`runOptions.runOn: "folderOpen"`)
 - `.github/workflows/*`: unfamiliar actions that receive tokens or secrets, or steps that hide their failure (`|| true`)
+- Other places that run commands: `statusLine` and `apiKeyHelper` in the settings files, server `command` entries in `.mcp.json`, `package.json` install scripts (`postinstall`, `prepare`), `.devcontainer/devcontainer.json`
+
+The list is not exhaustive.
 
 **Flag** a command or script that the user doesn't recognise, above all when it runs a file that is very large or minified, downloads and runs code, decodes a payload, or has nothing to do with the project (a "setup" script in a content repo). The same command in the config of several tools at once is a strong sign. A hook on its own, `SessionStart` included, is not a finding: name what it does and, if it is unclear, ask.
 
@@ -49,7 +52,7 @@ A repository can carry configuration that runs code as soon as someone opens it 
 
 1. A `SessionStart` hook in this project may already have run in this session.
 2. Don't open the repository in other agents or editors until the files are dealt with.
-3. **Don't revoke tokens yet.** Some variants wipe the home directory when their token is revoked. Check the machine first.
+3. **Don't revoke tokens yet.** Reported variants wipe the home directory when their token is revoked. Check the machine first.
 4. Disable the affected workflows (repository settings or `gh workflow disable`, from a clean device). A malicious workflow that still runs can read the replacement secrets.
 5. Then rotate every token, key and secret from a clean device.
 6. Remove the planted files and workflow steps last. Deleting them without rotating leaves the attacker's access in place.
