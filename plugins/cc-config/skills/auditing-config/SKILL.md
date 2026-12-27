@@ -89,6 +89,10 @@ Count and report:
 This is Step 2, analysis against best practices, performed directly in the main thread. Work
 through each section below in order, reading whatever files it needs.
 
+### Planted configuration check (before 2a)
+
+Stolen repository tokens are used to commit agent and editor configuration that runs on opening a folder. Follow "Planted agent configuration" in [reference.md](reference.md) first: 2a may run project commands, and this check has to come before that.
+
 ### 2a: CLAUDE.md audit
 
 Check for these anti-patterns:
@@ -330,6 +334,7 @@ Using the metrics and findings gathered in Step 1–2, organize findings into th
 
 ### Must fix (security or correctness issues)
 
+- Committed configuration that runs code nobody can account for (see "Planted configuration check")
 - Missing permissions.deny for sensitive files
 - Hardcoded secrets in config files
 - Deprecated patterns (ignorePatterns, npm-installed Claude Code)
