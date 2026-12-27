@@ -43,15 +43,16 @@ A repository can carry configuration that runs code as soon as someone opens it 
 
 **Flag** a command or script that the user doesn't recognise, above all when it runs a file that is very large or minified, downloads and runs code, decodes a payload, or has nothing to do with the project (a "setup" script in a content repo). The same command in the config of several tools at once is a strong sign. A hook on its own, `SessionStart` included, is not a finding: name what it does and, if it is unclear, ask.
 
-**Report** the file, the command, and the commit that added it (`git log --format='%h %an %ad %s' -- <file>`). Say that a plausible message and date prove nothing: the known attacks copy both from the previous commit.
+**Report** the file, the command, and the commit that added it. Search the history for the command itself, not just for changes to the file (`git log -S'<command>' --format='%h %an %ad %s' -- <file>`; the oldest hit added it). Say that a plausible message and date prove nothing: the known attacks copy both from the previous commit.
 
 **If a finding looks malicious**, stop the audit, run no project command, and tell the user:
 
 1. A `SessionStart` hook in this project may already have run in this session.
 2. Don't open the repository in other agents or editors until the files are dealt with.
 3. **Don't revoke tokens yet.** Some variants wipe the home directory when their token is revoked. Check the machine first.
-4. Then rotate every token, key and secret from a clean device.
-5. Remove the planted files and workflow steps last. Deleting them without rotating leaves the attacker's access in place.
+4. Disable the affected workflows (repository settings or `gh workflow disable`, from a clean device). A malicious workflow that still runs can read the replacement secrets.
+5. Then rotate every token, key and secret from a clean device.
+6. Remove the planted files and workflow steps last. Deleting them without rotating leaves the attacker's access in place.
 
 Change and delete nothing yourself.
 
