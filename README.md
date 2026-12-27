@@ -61,7 +61,7 @@ These skills take a different approach:
 
 - **`/cc-config:bootstrapping-config`** creates the minimum viable configuration that is correct from day one: a slim `CLAUDE.md`, a hardened `permissions.deny`, a formatter hook if applicable, and cost-optimization defaults. It asks targeted questions instead of guessing, and it leaves TODO placeholders for commands it can't verify.
 
-- **`/cc-config:auditing-config`** treats your existing configuration as a codebase to audit. It inventories every config file, measures the line count of `CLAUDE.md`, and checks for known anti-patterns (bloat, missing hooks, hardcoded secrets, deprecated settings). It presents the findings in three tiers (must fix, should fix, nice to have) before it touches anything.
+- **`/cc-config:auditing-config`** treats your existing configuration as a codebase to audit. It inventories every config file, measures the line count of `CLAUDE.md`, and checks for known anti-patterns (bloat, missing hooks, hardcoded secrets, deprecated settings, committed hooks or editor tasks that nobody can account for). It presents the findings in three tiers (must fix, should fix, nice to have) before it touches anything.
 
 ## Installation
 
