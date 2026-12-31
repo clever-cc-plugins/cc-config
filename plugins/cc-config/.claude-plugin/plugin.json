@@ -1,6 +1,6 @@
 {
   "name": "cc-config",
-  "description": "Bootstrap and audit a best-practice Claude Code configuration",
+  "description": "Bootstrap and audit a best-practice Claude Code configuration, and question software designs before approval",
   "version": "1.9.0",
   "author": {
     "name": "Michael van Laar",

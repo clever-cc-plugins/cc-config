@@ -21,6 +21,7 @@ Reusable Claude Code skills for configuration management, distributed as a Claud
 | `plugins/cc-config/hooks/hooks.json`                     | Declares the bundled SessionStart hooks so they apply in any project the plugin is active in      |
 | `plugins/cc-config/skills/auditing-config/SKILL.md`      | Skill: Audit and optimize an existing Claude Code configuration                                   |
 | `plugins/cc-config/skills/bootstrapping-config/SKILL.md` | Skill: Bootstrap a best-practice Claude Code config for a new project                             |
+| `plugins/cc-config/skills/devils-advocate/SKILL.md`      | Skill: Devil's advocate pass on software designs and finished features                            |
 | `scripts/sync-config-table.sh`                           | Keeps Key Config Files table in sync on each commit                                               |
 
 <!-- cc-config: key-config-excluded

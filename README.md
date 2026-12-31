@@ -7,7 +7,7 @@
 
 # <img src="assets/icon.svg" width="40" height="40" align="top" alt="" />&nbsp;cc-config
 
-A [Claude Code](https://claude.ai/code) plugin with two skills for setting up and maintaining a best-practice Claude Code configuration. Think of it as linting for the files that tell your linter what to do.
+A [Claude Code](https://claude.ai/code) plugin with two skills for setting up and maintaining a best-practice Claude Code configuration, and one that argues with your software designs. Think of the first two as linting for the files that tell your linter what to do.
 
 **`/cc-config:bootstrapping-config`** bootstraps a lean configuration for a new or unconfigured project. It's a more opinionated alternative to the built-in `/init`.
 
@@ -21,10 +21,11 @@ Both skills draw on the consolidated recommendations from the [official Claude C
 
 ## At a Glance
 
-| Skill                             | Use it when                            | What it does                                                                                                                                            |
-| --------------------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/cc-config:bootstrapping-config` | Starting a new or unconfigured project | Creates a lean `CLAUDE.md`, hardened permissions, formatter hooks, and cost-optimization defaults                                                       |
-| `/cc-config:auditing-config`      | Auditing an existing setup             | Inventories every config file, flags anti-patterns, and reports findings in three tiers (must fix, should fix, nice to have) before it touches anything |
+| Skill                             | Use it when                                           | What it does                                                                                                                                            |
+| --------------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/cc-config:bootstrapping-config` | Starting a new or unconfigured project                | Creates a lean `CLAUDE.md`, hardened permissions, formatter hooks, and cost-optimization defaults                                                       |
+| `/cc-config:auditing-config`      | Auditing an existing setup                            | Inventories every config file, flags anti-patterns, and reports findings in three tiers (must fix, should fix, nice to have) before it touches anything |
+| `/cc-config:devils-advocate`      | Before you approve a design, or before a final review | Looks back from an imagined failure and raises at most five objections, each with a next step                                                           |
 
 ## Table of Contents
 
@@ -38,6 +39,7 @@ Both skills draw on the consolidated recommendations from the [official Claude C
   - [Usage](#usage)
     - [`/cc-config:bootstrapping-config`: Bootstrap a New Project](#cc-configbootstrapping-config-bootstrap-a-new-project)
     - [`/cc-config:auditing-config`: Audit and Improve an Existing Setup](#cc-configauditing-config-audit-and-improve-an-existing-setup)
+    - [`/cc-config:devils-advocate`: Question a Design](#cc-configdevils-advocate-question-a-design)
     - [Recommended Workflow](#recommended-workflow)
   - [Working with Design Systems](#working-with-design-systems)
     - [The Two Design Artifacts and Where They Live](#the-two-design-artifacts-and-where-they-live)
@@ -72,7 +74,7 @@ Open Claude Code in any project and run:
 /plugin install cc-config@clever-cc-plugins
 ```
 
-Both skills, `/cc-config:bootstrapping-config` and `/cc-config:auditing-config`, are available immediately. After you run `/cc-config:bootstrapping-config`, your project contains additional files (see [What the Skills Create and Check](#what-the-skills-create-and-check)).
+All three skills are available immediately. After you run `/cc-config:bootstrapping-config`, your project contains additional files (see [What the Skills Create and Check](#what-the-skills-create-and-check)).
 
 ### Keeping Skills Current
 
@@ -158,6 +160,18 @@ The skill will:
 5. **Wait for your approval** before it changes anything.
 6. **Apply** the approved changes with before and after summaries.
 7. **Report** metrics, for example "CLAUDE.md: 247 lines to 62 lines", "Learnings: 8 entries to 0", or "Config health: 62/100 to 91/100".
+
+### `/cc-config:devils-advocate`: Question a Design
+
+A design review checks a design against itself. This pass asks what somebody will be annoyed about after three months of use:
+
+```
+/cc-config:devils-advocate docs/design.md
+```
+
+It names the people affected, walks through viewpoints such as later changes, copies that are already out there and unattended runs, and keeps at most five objections. Each ends in "change the design", "ask the owner" or "left open on purpose". Where subagents are available, a fresh one does the pass. Small changes are turned away.
+
+Both other skills can add a rule to `CLAUDE.md` that asks for the pass before design approval and before the final review.
 
 ### Recommended Workflow
 
