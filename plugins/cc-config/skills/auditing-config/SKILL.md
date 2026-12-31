@@ -133,6 +133,14 @@ Check for these anti-patterns:
 - For each file path referenced (via `@`-import, the `## Context files` table, or inline mention outside those two), verify with `test -f` that it resolves. Flag broken references.
 - Flag stack/version claims that contradict the actual dependency manifest (e.g., CLAUDE.md says "Node 16" but `package.json` `engines` says `>=20`).
 
+**Devil's advocate rule** (software projects only): offer this section as "nice to have", unless CLAUDE.md or a file it imports already says whether to run such a pass (`devils-advocate`, devil's advocate, pre-mortem): an instruction to run it before design approval and before the final review, or one not to run it. A mere mention, such as a file table, doesn't count. The offer is optional: leave it out of `nice_to_have_count` in the health score.
+
+```markdown
+## Devil's advocate pass
+
+Before asking the owner to approve a software design, and again before the final review of the finished result, run the `cc-config:devils-advocate` skill. Skip it for small changes.
+```
+
 ### 2a-bis: Key Config Files table hygiene
 
 `sync-config-table.sh` (v5+) can only judge whether a file is _config-shaped_ (it matched a

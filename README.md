@@ -7,24 +7,25 @@
 
 # <img src="assets/icon.svg" width="40" height="40" align="top" alt="" />&nbsp;cc-config
 
-A [Claude Code](https://claude.ai/code) plugin with two skills for setting up and maintaining a best-practice Claude Code configuration. Think of it as linting for the files that tell your linter what to do.
+A [Claude Code](https://claude.ai/code) plugin with two skills for setting up and maintaining a best-practice Claude Code configuration, and one that argues with your software designs. Think of the first two as linting for the files that tell your linter what to do.
 
 **`/cc-config:bootstrapping-config`** bootstraps a lean configuration for a new or unconfigured project. It's a more opinionated alternative to the built-in `/init`.
 
 **`/cc-config:auditing-config`** audits and improves an existing configuration against current best practices. Run it after a project has grown, or periodically to catch config drift.
 
-Both skills work for software projects and for content projects (static sites, article collections, documentation sets backed by a shared knowledge base). Detection covers code toolchains (npm, cargo, pip, composer, go, and more) and content toolchains (Hugo, Jekyll, Astro, Eleventy, MkDocs, Vale, markdownlint).
+The two configuration skills work for software projects and for content projects (static sites, article collections, documentation sets backed by a shared knowledge base). Detection covers code toolchains (npm, cargo, pip, composer, go, and more) and content toolchains (Hugo, Jekyll, Astro, Eleventy, MkDocs, Vale, markdownlint).
 
-Both skills draw on the consolidated recommendations from the [official Claude Code docs](https://code.claude.com/docs/en/best-practices), [Anthropic's engineering blog](https://www.anthropic.com/engineering), community configurations, and academic research on agent instruction design.
+The two configuration skills draw on the consolidated recommendations from the [official Claude Code docs](https://code.claude.com/docs/en/best-practices), [Anthropic's engineering blog](https://www.anthropic.com/engineering), community configurations, and academic research on agent instruction design.
 
 > **Breaking change (v1.0.0):** Skill names dropped the `cc-config-` prefix (`cc-config-init` became `bootstrapping-config`, and `cc-config-optimize` became `auditing-config`). Claude Code already namespaces plugin skills as `cc-config:<skill-name>`, so the prefix was redundant. Update any saved `/cc-config-...` invocations to the new short names.
 
 ## At a Glance
 
-| Skill                             | Use it when                            | What it does                                                                                                                                            |
-| --------------------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/cc-config:bootstrapping-config` | Starting a new or unconfigured project | Creates a lean `CLAUDE.md`, hardened permissions, formatter hooks, and cost-optimization defaults                                                       |
-| `/cc-config:auditing-config`      | Auditing an existing setup             | Inventories every config file, flags anti-patterns, and reports findings in three tiers (must fix, should fix, nice to have) before it touches anything |
+| Skill                             | Use it when                                           | What it does                                                                                                                                            |
+| --------------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/cc-config:bootstrapping-config` | Starting a new or unconfigured project                | Creates a lean `CLAUDE.md`, hardened permissions, formatter hooks, and cost-optimization defaults                                                       |
+| `/cc-config:auditing-config`      | Auditing an existing setup                            | Inventories every config file, flags anti-patterns, and reports findings in three tiers (must fix, should fix, nice to have) before it touches anything |
+| `/cc-config:devils-advocate`      | Before you approve a design, or before a final review | Looks back from an imagined failure and raises at most five objections, each with a next step                                                           |
 
 ## Table of Contents
 
@@ -38,6 +39,7 @@ Both skills draw on the consolidated recommendations from the [official Claude C
   - [Usage](#usage)
     - [`/cc-config:bootstrapping-config`: Bootstrap a New Project](#cc-configbootstrapping-config-bootstrap-a-new-project)
     - [`/cc-config:auditing-config`: Audit and Improve an Existing Setup](#cc-configauditing-config-audit-and-improve-an-existing-setup)
+    - [`/cc-config:devils-advocate`: Question a Design](#cc-configdevils-advocate-question-a-design)
     - [Recommended Workflow](#recommended-workflow)
   - [Working with Design Systems](#working-with-design-systems)
     - [The Two Design Artifacts and Where They Live](#the-two-design-artifacts-and-where-they-live)
@@ -72,7 +74,7 @@ Open Claude Code in any project and run:
 /plugin install cc-config@clever-cc-plugins
 ```
 
-Both skills, `/cc-config:bootstrapping-config` and `/cc-config:auditing-config`, are available immediately. After you run `/cc-config:bootstrapping-config`, your project contains additional files (see [What the Skills Create and Check](#what-the-skills-create-and-check)).
+All three skills are available immediately. After you run `/cc-config:bootstrapping-config`, your project contains additional files (see [What the Skills Create and Check](#what-the-skills-create-and-check)).
 
 ### Keeping Skills Current
 
@@ -158,6 +160,18 @@ The skill will:
 5. **Wait for your approval** before it changes anything.
 6. **Apply** the approved changes with before and after summaries.
 7. **Report** metrics, for example "CLAUDE.md: 247 lines to 62 lines", "Learnings: 8 entries to 0", or "Config health: 62/100 to 91/100".
+
+### `/cc-config:devils-advocate`: Question a Design
+
+A design review checks a design against itself. This pass asks what somebody will be annoyed about after three months of use:
+
+```
+/cc-config:devils-advocate docs/design.md
+```
+
+It names the people affected, walks through viewpoints such as later changes, copies that are already out there and unattended runs, and keeps at most five objections. Each ends in "change the design", "ask the owner" or "left open on purpose". Where subagents are available, a fresh one does the pass. Small changes are turned away, unless you ask for the pass yourself.
+
+The two configuration skills can add a rule to `CLAUDE.md` that asks for the pass before design approval and before the final review.
 
 ### Recommended Workflow
 
@@ -248,8 +262,8 @@ If you add design artifacts after you ran `/cc-config:bootstrapping-config`, a s
 - **Cost-optimization defaults:** an optional Sonnet model for subagents (`CLAUDE_CODE_SUBAGENT_MODEL`), and a note to leave `alwaysThinkingEnabled` and `effortLevel` alone unless you need deep reasoning on every turn. `MAX_THINKING_TOKENS` is no longer recommended because current models ignore it. `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` can only lower the threshold and is likely a no-op in a typical local session. Advisor is deprecated in favor of a single strong main model, so leftover `advisorModel` settings become obsolete once it is switched off.
 - **Verification loops:** test commands in `CLAUDE.md` give Claude a feedback loop to check its own work. The bootstrapping skill treats this as the single most impactful principle, though no measured effect size backs it up.
 - **Key Config Files auto-sync:** a pre-commit hook keeps the config file table in `CLAUDE.md` current. New files get a `TODO` placeholder, and deleted files are removed automatically. The table covers `DESIGN.md` and `context/` subdirectories. The setup uses `.githooks/` and needs no Husky dependency. It requires a one-time activation per clone, `git config core.hooksPath .githooks`, and every collaborator must run it after cloning. Without it, git skips the hook silently.
-- **Learnings graduation:** at the end of each run, these skills review and store project-specific observations in `.claude/learnings.md`, and they recall the stored learnings at the start of the next run. When you correct a mistake, Claude records a one-line correction (replacing a contradicted entry rather than stacking a second one) and does not edit `CLAUDE.md`. `/cc-config:auditing-config` reviews the file: standing rules graduate into `CLAUDE.md` rules, skills, or hooks, superseded or covered entries are retired, and the rest stay. This keeps `CLAUDE.md` stable between audits.
-- **Skill feedback loops:** the skills implement an Observe-Notice-Store-Recall (ONSR) loop. They store learnings at the end of a run, tagged by skill and marked as stated, corrected or inferred, and recall them at the start of the next one, with no manual action. Each run shows what it saved. A terminal feedback question still asks for explicit corrections at the point of delivery.
+- **Learnings graduation:** at the end of each run, the two configuration skills review and store project-specific observations in `.claude/learnings.md`, and they recall the stored learnings at the start of the next run. When you correct a mistake, Claude records a one-line correction (replacing a contradicted entry rather than stacking a second one) and does not edit `CLAUDE.md`. `/cc-config:auditing-config` reviews the file: standing rules graduate into `CLAUDE.md` rules, skills, or hooks, superseded or covered entries are retired, and the rest stay. This keeps `CLAUDE.md` stable between audits.
+- **Skill feedback loops:** the two configuration skills implement an Observe-Notice-Store-Recall (ONSR) loop. They store learnings at the end of a run, tagged by skill and marked as stated, corrected or inferred, and recall them at the start of the next one, with no manual action. Each run shows what it saved. A terminal feedback question still asks for explicit corrections at the point of delivery.
 - **Audit staleness reminder:** the plugin bundles a `SessionStart` hook that fires in every project where the plugin is active. It needs no per-repo `settings.json` wiring, even if you only install `cc-config` at the user level. The hook compares a `last-optimize-run` marker (written by `/cc-config:bootstrapping-config` and `/cc-config:auditing-config` when they complete) against the repo's current commits and date. Once drift crosses a threshold (default: 20 or more commits, or 14 or more days with new activity), it nudges you to run `/cc-config:auditing-config`. It stays silent otherwise, and in repos that haven't opted into `cc-config`.
 - **Auto-pull on session start (opt-in):** for multi-machine workflows where you sometimes forget to `git pull` before a session, the plugin bundles a second `SessionStart` hook that fetches and fast-forwards the current branch when you enable it. It's off by default. `/cc-config:bootstrapping-config` asks once for new git repos with a remote, and `/cc-config:auditing-config` suggests it for existing ones. Enabling it writes `CC_CONFIG_AUTO_GIT_PULL=true` to the gitignored `.claude/settings.local.json`, which makes it a personal, per-machine setting and no project convention. The hook never merges or rebases. On a dirty working tree or a diverged history, it skips the pull, reports why, and leaves the reconciliation to you or the agent.
 - **Scheduling:** once recurring multi-step workflows emerge, the `/schedule` skill can automate them. It runs a chain of skills on a cron schedule and lands the output in a review folder for human sign-off.

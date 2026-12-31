@@ -285,6 +285,12 @@ they belong in the Context files table above.>
 - Don't commit secrets or credentials to git
 - Don't use --force flags — fix the underlying issue instead
 
+## Devil's advocate pass
+
+<Software projects only. Before writing CLAUDE.md, ask once: "Should Claude look for what could annoy people later, before you approve a design and before the final review?" Include this section only on a yes. It needs no hook and no other plugin.>
+
+Before asking the owner to approve a software design, and again before the final review of the finished result, run the `cc-config:devils-advocate` skill. Skip it for small changes.
+
 ## Learnings
 
 When the user corrects a mistake or points out a recurring issue, record a one-line entry in .claude/learnings.md as `[claude:note] <observation> (corrected) — YYYY-MM-DD` (use `(stated)` when the user states a standing rule). If it contradicts an existing entry, replace that entry instead of adding a second one. Don't modify CLAUDE.md directly.
