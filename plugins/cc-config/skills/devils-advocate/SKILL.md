@@ -1,6 +1,6 @@
 ---
 name: devils-advocate
-description: Use when a software design is about to be approved, when a finished feature is about to go into final review, or when the user asks for a devil's advocate pass, a pre-mortem, objections, or "what could annoy people later" on a design, spec or plan. Not for small changes, code review or security review.
+description: Use when a software design is about to be approved, when a finished feature is about to go into final review, or when the user asks for a devil's advocate pass, a pre-mortem, objections to a design, or "what could annoy people later" on a design, spec or plan. Not for small changes, code review or security review.
 ---
 
 # Devil's advocate
@@ -15,7 +15,7 @@ A design review asks whether the thing can be built as written. This pass asks w
 
 ## 2. Who does it
 
-If you can start a subagent, give a fresh one this skill file and the paths of what to examine, and nothing about why the design is the way it is. It has no stake in it. Tell it to do steps 3 and 4 and to start no subagents. Otherwise do them yourself.
+If you can start a subagent, give a fresh one the full path of this SKILL.md (in the base directory named when the skill loaded) and the paths of what to examine, and nothing about why the design is the way it is. It has no stake in it. Tell it to do steps 3 and 4 and to start no subagents. Otherwise do them yourself.
 
 Then bring its objections to the owner as they are. Check each against the design and drop only those the design already answers, naming where.
 
@@ -37,7 +37,7 @@ Then bring its objections to the owner as they are. Check each against the desig
 
 A rule in the design that protects only some cases (files from elsewhere, files with comments) is a place to look: ask what happens to the cases it leaves out.
 
-## 4. Keep three to five
+## 4. Keep at most five
 
 Rank by what it costs the person if it happens and how likely it is in ordinary use. Fewer than three, or none, is a valid result: never fill up with weak ones.
 

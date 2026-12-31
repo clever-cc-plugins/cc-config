@@ -13,9 +13,9 @@ A [Claude Code](https://claude.ai/code) plugin with two skills for setting up an
 
 **`/cc-config:auditing-config`** audits and improves an existing configuration against current best practices. Run it after a project has grown, or periodically to catch config drift.
 
-Both skills work for software projects and for content projects (static sites, article collections, documentation sets backed by a shared knowledge base). Detection covers code toolchains (npm, cargo, pip, composer, go, and more) and content toolchains (Hugo, Jekyll, Astro, Eleventy, MkDocs, Vale, markdownlint).
+The two configuration skills work for software projects and for content projects (static sites, article collections, documentation sets backed by a shared knowledge base). Detection covers code toolchains (npm, cargo, pip, composer, go, and more) and content toolchains (Hugo, Jekyll, Astro, Eleventy, MkDocs, Vale, markdownlint).
 
-Both skills draw on the consolidated recommendations from the [official Claude Code docs](https://code.claude.com/docs/en/best-practices), [Anthropic's engineering blog](https://www.anthropic.com/engineering), community configurations, and academic research on agent instruction design.
+The two configuration skills draw on the consolidated recommendations from the [official Claude Code docs](https://code.claude.com/docs/en/best-practices), [Anthropic's engineering blog](https://www.anthropic.com/engineering), community configurations, and academic research on agent instruction design.
 
 > **Breaking change (v1.0.0):** Skill names dropped the `cc-config-` prefix (`cc-config-init` became `bootstrapping-config`, and `cc-config-optimize` became `auditing-config`). Claude Code already namespaces plugin skills as `cc-config:<skill-name>`, so the prefix was redundant. Update any saved `/cc-config-...` invocations to the new short names.
 
@@ -171,7 +171,7 @@ A design review checks a design against itself. This pass asks what somebody wil
 
 It names the people affected, walks through viewpoints such as later changes, copies that are already out there and unattended runs, and keeps at most five objections. Each ends in "change the design", "ask the owner" or "left open on purpose". Where subagents are available, a fresh one does the pass. Small changes are turned away.
 
-Both other skills can add a rule to `CLAUDE.md` that asks for the pass before design approval and before the final review.
+The two configuration skills can add a rule to `CLAUDE.md` that asks for the pass before design approval and before the final review.
 
 ### Recommended Workflow
 

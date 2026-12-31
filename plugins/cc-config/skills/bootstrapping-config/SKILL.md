@@ -287,7 +287,7 @@ they belong in the Context files table above.>
 
 ## Devil's advocate pass
 
-<Software projects only, and only if the user said yes to it (see below). Otherwise omit the section.>
+<Software projects only. Before writing CLAUDE.md, ask once: "Should Claude look for what could annoy people later, before you approve a design and before the final review?" Include this section only on a yes. It needs no hook and no other plugin.>
 
 Before asking the owner to approve a software design, and again before the final review of the finished result, run the `cc-config:devils-advocate` skill. Skip it for small changes.
 
@@ -299,8 +299,6 @@ When the user corrects a mistake or points out a recurring issue, record a one-l
 
 When compacting, preserve: list of modified files, current test status, open TODOs, and key decisions made.
 ```
-
-**Devil's advocate pass:** for a software project, ask once: "Should Claude look for what could annoy people later, before you approve a design and before the final review?" Add the section above only on a yes. It needs no hook and no other plugin.
 
 Rules for writing CLAUDE.md:
 
