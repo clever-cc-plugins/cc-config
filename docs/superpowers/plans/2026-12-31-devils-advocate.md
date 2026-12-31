@@ -12,7 +12,7 @@
 
 ## Review Focus
 
-- A small change handed to the pass: it says it is not worth it and stops.
+- A small change handed to the pass: it says it is not worth it and stops, unless the pass was asked for directly.
 - A sound design: fewer than three or no objections, none invented.
 - No subagent tool: runs inline.
 - No document named, nothing in context: asks which design.

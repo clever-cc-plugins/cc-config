@@ -7,7 +7,7 @@ Planning workflows check a design against itself. This pass asks what the people
 ## Goals, non-goals, anti-goals
 
 - Goal: find gaps such as "a rebuild silently replaces a version others already have".
-- Non-goals: code review, security review, running at every step, running on small changes.
+- Non-goals: code review, security review, running at every step, running on small changes unless someone asks for it directly.
 - Anti-goal: clever objections that only create work.
 
 ## Behaviour

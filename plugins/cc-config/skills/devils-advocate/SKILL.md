@@ -11,11 +11,11 @@ A design review asks whether the thing can be built as written. This pass asks w
 
 - **A design before approval:** the design document or the proposal in the conversation. Use all viewpoints below. If there is nothing to examine, ask which design is meant.
 - **A finished result before final review:** the feature as built, including how it is called and what it writes. Ask only about use: what happens to people, their files and their data.
-- **A small change** (a fix, a wording change, one that fits in a message and touches no stored data, output or interface): say that a pass is not worth it, and stop. A direct request for the pass overrides this.
+- **A small change** (a wording change, or a fix or other change that fits in a message and touches no stored data, output or interface): say that a pass is not worth it, and stop. A direct request for the pass overrides this.
 
 ## 2. Who does it
 
-If you can start a subagent, give a fresh one the full path of this SKILL.md (in the base directory named when the skill loaded) and the paths of what to examine, and nothing about why the design is the way it is. It has no stake in it. Tell it to do steps 3 and 4 and to start no subagents. Otherwise do them yourself.
+If you can start a subagent, give a fresh one the full path of this SKILL.md (in the base directory named when the skill loaded) and what to examine (its paths, or its text if it exists only in the conversation), and nothing about why the design is the way it is. It has no stake in it. Tell it to do steps 3 and 4 and to start no subagents. If you can't start one, or don't know the path of this file, do them yourself.
 
 Then bring its objections to the owner as they are. Check each against the design and drop only those the design already answers, naming where.
 
