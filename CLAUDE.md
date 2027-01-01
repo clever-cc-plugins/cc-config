@@ -13,6 +13,7 @@ Reusable Claude Code skills for configuration management, distributed as a Claud
 | `.github/workflows/claude-code-review.yml`               | Reviews PRs from trusted authors: Claude reads files only, a separate job posts the comment       |
 | `.github/workflows/claude.yml`                           | Trigger Claude via @claude mentions in issues/PRs                                                 |
 | `.github/workflows/release.yml`                          | Triggers shared plugin-release workflow — version bump + GitHub release — on push to main         |
+| `.github/workflows/tests.yml`                            | Runs `tests/test.sh` on PRs and pushes to main                                                    |
 | `.gitignore`                                             | Git ignore patterns                                                                               |
 | `CLAUDE.md`                                              | Project instructions, loaded every message                                                        |
 | `plugins/cc-config/.claude-plugin/plugin.json`           | Plugin manifest for the cc-config plugin                                                          |
@@ -29,6 +30,10 @@ Reusable Claude Code skills for configuration management, distributed as a Claud
 -->
 
 <!-- cc-config: last-optimize-run: 2026-11-12 4db5e6cfd765a5e5fe1bc79eb98e4c0ba8d2529c -->
+
+## Commands
+
+- Test the hooks and the sync script: `bash tests/test.sh`
 
 ## Setup
 
