@@ -16,6 +16,7 @@ unset CC_CONFIG_AUTO_GIT_PULL CLAUDE_PROJECT_DIR
 fail=0
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
+export XDG_CONFIG_HOME="$work" # git reads git/ignore from here even without a global config
 
 # The sync script formats with Prettier if it finds one. A failing stub makes the result the
 # same on every machine.
@@ -41,15 +42,18 @@ commit() { # repo, message
   git -C "$1" commit -q --allow-empty -m "$2"
 }
 
-run_hook() { # hook, run directly as in hooks.json; sets $context to the text for Claude and $status to the exit code
-  local out
-  out="$(jq -n --arg cwd "$repo" '{cwd: $cwd}' | "$1" 2>/dev/null)"
-  status=$?
-  context="$(jq -r '.hookSpecificOutput.additionalContext' <<< "$out")"
+assert_success() { # name, exit code; prints only failures, because it runs after every script call
+  if [[ "$2" != 0 ]]; then echo "FAIL: $1 exited with $2"; fail=1; fi
 }
 
-assert_silent() { # name; the last hook run printed nothing and succeeded
-  assert_eq "$1" "exit 0: " "exit $status: $context"
+run_hook() { # hook, run directly as in hooks.json; sets $output and $context, the text for Claude
+  output="$(jq -n --arg cwd "$repo" '{cwd: $cwd}' | "$1" 2>/dev/null)"
+  assert_success "${1##*/}" $?
+  context="$(jq -r '.hookSpecificOutput.additionalContext' <<< "$output")"
+}
+
+assert_silent() { # name; the last hook run printed nothing
+  assert_eq "$1" "" "$output"
 }
 
 echo "# auto-git-pull.sh"
@@ -140,7 +144,10 @@ new_project() { # CLAUDE.md on stdin
   cat > "$repo/CLAUDE.md"
 }
 
-sync() { (cd "$repo" && bash scripts/sync-config-table.sh); }
+sync() { # sets $output
+  output="$(cd "$repo" && bash scripts/sync-config-table.sh)"
+  assert_success sync-config-table.sh $?
+}
 
 expected="# Test
 
@@ -172,32 +179,39 @@ padded="# Test
 Run it."
 
 new_project <<< "$padded"
-sync > /dev/null
+sync
 assert_eq "existing descriptions are kept" "$expected" "$(cat "$repo/CLAUDE.md")"
-assert_eq "a second run reports no changes" "sync-config-table: no changes" "$(sync)"
+sync
+assert_eq "a second run reports no changes" "sync-config-table: no changes" "$output"
 assert_eq "a second run changes nothing" "$expected" "$(cat "$repo/CLAUDE.md")"
 
 # https://github.com/clever-cc-plugins/cc-config/issues/4
 new_project < <(sed $'s/$/\r/' <<< "$padded")
-sync > /dev/null
+sync
 assert_eq "a CRLF checkout gets no duplicate table" "$expected" "$(tr -d '\r' < "$repo/CLAUDE.md")"
-assert_eq "a second run on a CRLF checkout reports no changes" "sync-config-table: no changes" "$(sync)"
+sync
+assert_eq "a second run on a CRLF checkout reports no changes" "sync-config-table: no changes" "$output"
 
 # https://github.com/clever-cc-plugins/cc-config/issues/7
 with_marker="${expected/$'\n\n## Commands'/$'\n\n'$marker$'\n\n## Commands'}"
 
 new_project <<< "$with_marker"
-sync > /dev/null
+sync
 assert_eq "a marker after the table adds no row" "$with_marker" "$(cat "$repo/CLAUDE.md")"
 
 new_project <<< "${expected/$'\n\n| File'/$'\n\n'$marker$'\n\n| File'}"
-sync > /dev/null
+sync
 assert_eq "a marker before the table adds no row" "$with_marker" "$(cat "$repo/CLAUDE.md")"
 
 new_project <<< "${with_marker/$'\n\n## Commands'/$'\n\n| `settings.json` | Some config |\n\n## Commands'}"
-sync > /dev/null
+sync
 assert_eq "a stray row after the marker is removed" "$with_marker" "$(cat "$repo/CLAUDE.md")"
-assert_eq "a second run next to the marker reports no changes" "sync-config-table: no changes" "$(sync)"
+sync
+assert_eq "a second run next to the marker reports no changes" "sync-config-table: no changes" "$output"
+
+# The repository's own copy may differ only in its header comment.
+body() { sed -n '2p; /^# - Removes rows/,$p' "$1"; }
+assert_eq "the repository's own copy matches the plugin's" "$(body "$sync_script")" "$(body "$plugin/../../scripts/sync-config-table.sh")"
 
 echo "# check-optimize-staleness.sh"
 
